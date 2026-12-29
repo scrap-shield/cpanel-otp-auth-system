@@ -1,0 +1,76 @@
+# Environment Variables Reference
+
+Copy the relevant section into each application's `.env` file (or configure them inside cPanel's **Setup Node.js App** environment variable editor). Never commit real `.env` files to Git.
+
+---
+
+## Backend (`backend/.env` -> `api.example.com`)
+
+```env
+# Application
+NODE_ENV=production
+PORT=3001
+APP_NAME=Example
+TRUST_PROXY=1
+
+# Frontend & CORS (comma-separated, no trailing slashes)
+FRONTEND_URL=https://example.com
+CORS_ORIGINS=https://example.com,https://www.example.com
+
+# MySQL Database (created in cPanel -> MySQL Databases)
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=cpaneluser_auth
+DB_USER=cpaneluser_authuser
+DB_PASSWORD=REPLACE_WITH_STRONG_DB_PASSWORD
+DB_CONNECTION_LIMIT=5
+
+# Cryptographic Secrets (MUST be unique, random, >= 32 chars)
+# Generate with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+OTP_SECRET=REPLACE_WITH_RANDOM_96_CHAR_HEX_STRING
+SESSION_SECRET=REPLACE_WITH_RANDOM_96_CHAR_HEX_STRING
+
+# OTP Policy
+OTP_EXPIRY_MINUTES=5
+OTP_RESEND_COOLDOWN_SECONDS=60
+OTP_MAX_ATTEMPTS=5
+OTP_ATTEMPT_WINDOW_MINUTES=15
+OTP_MAX_SENDS_PER_HOUR=5
+RESET_TOKEN_TTL_MINUTES=10
+
+# Session & Cookie Policy
+# Use COOKIE_DOMAIN=.example.com so cookies work across example.com and api.example.com
+SESSION_COOKIE_NAME=auth_session
+CSRF_COOKIE_NAME=csrf_token
+SESSION_TTL_HOURS=24
+COOKIE_DOMAIN=.example.com
+COOKIE_SECURE=true
+COOKIE_SAME_SITE=lax
+
+# cPanel SMTP (Nodemailer)
+SMTP_HOST=mail.example.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=noreply@example.com
+SMTP_PASSWORD=REPLACE_WITH_EMAIL_ACCOUNT_PASSWORD
+SMTP_FROM_NAME=Example
+SMTP_FROM_EMAIL=noreply@example.com
+SMTP_VERIFY_ON_STARTUP=true
+
+# Cleanup Policy (throttled opportunistic cleanup; no MySQL Event Scheduler required)
+CLEANUP_INTERVAL_MINUTES=30
+OTP_RETENTION_HOURS=24
+```
+
+---
+
+## Frontend (`frontend/.env.production` -> built before upload to `public_html`)
+
+```env
+# Must match the public HTTPS URL of the Express backend
+NEXT_PUBLIC_API_URL=https://api.example.com
+NEXT_PUBLIC_APP_NAME=Example
+NEXT_PUBLIC_CSRF_COOKIE_NAME=csrf_token
+```
+
+Note: When using Next.js static export (`output: 'export'`), `NEXT_PUBLIC_*` variables are baked into the generated HTML/JS files during `npm run build`. Rebuild and re-upload `out/` if you change them.
